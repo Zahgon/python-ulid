@@ -45,11 +45,7 @@ class validate_type(Generic[T]):  # noqa: N801
     def __call__(self, func: Callable[..., R]) -> Callable[..., R]:
         @functools.wraps(func)
         def wrapped(cls: Any, value: T) -> R:
-            if not isinstance(value, self.types):
-                message = "Value has to be of type "
-                message += " or ".join([t.__name__ for t in self.types])
-                raise TypeError(message)
-            return func(cls, value)
+            pass
 
         return wrapped
 
@@ -61,31 +57,13 @@ class ValueProvider:
         self.prev_randomness = constants.MIN_RANDOMNESS
 
     def timestamp(self, value: float | None = None) -> int:
-        if value is None:
-            value = time.time_ns() // constants.NANOSECS_IN_MILLISECS
-        elif isinstance(value, float):
-            value = int(value * constants.MILLISECS_IN_SECS)
-        if value > constants.MAX_TIMESTAMP:
-            raise ValueError("Value exceeds maximum possible timestamp")
-        return value
+        pass
 
     def randomness(self) -> bytes:
-        with self.lock:
-            current_timestamp = self.timestamp()
-            if current_timestamp == self.prev_timestamp:
-                if self.prev_randomness == constants.MAX_RANDOMNESS:
-                    raise ValueError("Randomness within same millisecond exhausted")
-                randomness = self.increment_bytes(self.prev_randomness)
-            else:
-                randomness = os.urandom(constants.RANDOMNESS_LEN)
-
-            self.prev_randomness = randomness
-            self.prev_timestamp = current_timestamp
-        return randomness
+        pass
 
     def increment_bytes(self, value: bytes) -> bytes:
-        length = len(value)
-        return (int.from_bytes(value, byteorder="big") + 1).to_bytes(length, byteorder="big")
+        pass
 
 
 @functools.total_ordering
@@ -133,7 +111,7 @@ class ULID:
             >>> ULID.from_datetime(datetime.now())
             ULID(01E75QRYCAMM1MKQ9NYMYT6SAV)
         """
-        return cls.from_timestamp(value.timestamp())
+        pass
 
     @classmethod
     @validate_type(int, float)
@@ -148,9 +126,7 @@ class ULID:
             >>> ULID.from_timestamp(time.time())
             ULID(01E75QWN5HKQ0JAVX9FG1K4YP4)
         """
-        timestamp = int.to_bytes(cls.provider.timestamp(value), constants.TIMESTAMP_LEN, "big")
-        randomness = cls.provider.randomness()
-        return cls.from_bytes(timestamp + randomness)
+        pass
 
     @classmethod
     @validate_type(uuid.UUID)
@@ -164,31 +140,31 @@ class ULID:
             >>> ULID.from_uuid(uuid4())
             ULID(27Q506DP7E9YNRXA0XVD8Z5YSG)
         """
-        return cls(value.bytes)
+        pass
 
     @classmethod
     @validate_type(bytes)
     def from_bytes(cls, bytes_: bytes) -> Self:
         """Create a new :class:`ULID`-object from sequence of 16 bytes."""
-        return cls(bytes_)
+        pass
 
     @classmethod
     @validate_type(str)
     def from_hex(cls, value: str) -> Self:
         """Create a new :class:`ULID`-object from 32 character string of hex values."""
-        return cls.from_bytes(bytes.fromhex(value))
+        pass
 
     @classmethod
     @validate_type(str)
     def from_str(cls, string: str) -> Self:
         """Create a new :class:`ULID`-object from a 26 char long string representation."""
-        return cls(base32.decode(string))
+        pass
 
     @classmethod
     @validate_type(int)
     def from_int(cls, value: int) -> Self:
         """Create a new :class:`ULID`-object from an `int`."""
-        return cls(int.to_bytes(value, constants.BYTES_LEN, "big"))
+        pass
 
     @classmethod
     def parse(cls, value: Any) -> Self:
@@ -198,30 +174,7 @@ class ULID:
             This method should only be used when the caller is trying to parse a ULID from
             a value when they're unsure what format/primitive type it will be given in.
         """
-        if isinstance(value, ULID):
-            return cast(Self, value)
-        if isinstance(value, uuid.UUID):
-            return cls.from_uuid(value)
-        if isinstance(value, str):
-            len_value = len(value)
-            if len_value == constants.UUID_REPR_LEN:
-                return cls.from_uuid(uuid.UUID(value))
-            if len_value == constants.HEX_REPR_LEN:
-                return cls.from_hex(value)
-            if len_value == constants.REPR_LEN:
-                return cls.from_str(value)
-            raise ValueError(f"Cannot parse ULID from string of length {len_value}")
-        if isinstance(value, int):
-            if len(str(value)) == constants.INT_REPR_LEN:
-                return cls.from_int(value)
-            return cls.from_timestamp(value)
-        if isinstance(value, float):
-            return cls.from_timestamp(value)
-        if isinstance(value, datetime):
-            return cls.from_datetime(value)
-        if isinstance(value, bytes):
-            return cls.from_bytes(value)
-        raise TypeError(f"Cannot parse ULID from type {type(value)}")
+        pass
 
     @functools.cached_property
     def milliseconds(self) -> int:
@@ -232,7 +185,7 @@ class ULID:
             >>> ulid.milliseconds
             1588257207560
         """
-        return int.from_bytes(self.bytes[: constants.TIMESTAMP_LEN], byteorder="big")
+        pass
 
     @functools.cached_property
     def timestamp(self) -> float:
@@ -243,7 +196,7 @@ class ULID:
             >>> ulid.timestamp
             1588257207.56
         """
-        return self.milliseconds / constants.MILLISECS_IN_SECS
+        pass
 
     @functools.cached_property
     def datetime(self) -> datetime:
@@ -259,11 +212,11 @@ class ULID:
     @functools.cached_property
     def hex(self) -> str:
         """Encode the :class:`ULID`-object as a 32 char sequence of hex values."""
-        return self.bytes.hex()
+        pass
 
     def to_uuid(self) -> uuid.UUID:
         """Convert the :class:`ULID` to a :class:`uuid.UUID`."""
-        return uuid.UUID(bytes=self.bytes)
+        pass
 
     def to_uuid4(self) -> uuid.UUID:
         """Convert the :class:`ULID` to a :class:`uuid.UUID` compliant to version 4 of RFC 4122.
@@ -279,7 +232,7 @@ class ULID:
             >>> uuid.version
             4
         """
-        return uuid.UUID(bytes=self.bytes, version=4)
+        pass
 
     def __repr__(self) -> str:
         return f"ULID({self!s})"
@@ -344,18 +297,4 @@ class ULID:
 
     @classmethod
     def _pydantic_validate(cls, value: Any, handler: ValidatorFunctionWrapHandler) -> Any:
-        from pydantic_core import PydanticCustomError
-
-        ulid: ULID
-        try:
-            if isinstance(value, int):
-                ulid = cls.from_int(value)
-            elif isinstance(value, str):
-                ulid = cls.from_str(value)
-            elif isinstance(value, ULID):
-                ulid = value
-            else:
-                ulid = cls.from_bytes(value)
-        except ValueError as err:
-            raise PydanticCustomError("ulid_format", "Unrecognized format") from err
-        return handler(ulid)
+        pass
